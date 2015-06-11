@@ -32,21 +32,29 @@ var Sticky = React.createClass({
     this.elementOffset = this.getDOMNode().getBoundingClientRect().top + windowOffset;
   },
 
+  handleTick: function() {
+    if (this.hasUnhandledEvent) {
+      var wasSticky = this.state.isSticky;
+      var isSticky = window.pageYOffset > this.elementOffset;
+      var nextState = { isSticky: isSticky };
+      if (isSticky) {
+        nextState.style = this.props.stickyStyle;
+        nextState.className = this.props.className + ' ' + this.props.stickyClass;
+      } else {
+        nextState.style = {};
+        nextState.className = this.props.className;
+      }
+      this.setState(nextState);
+      if (isSticky !== wasSticky) {
+        this.props.onStickyStateChange(isSticky);
+      }
+      this.hasUnhandledEvent = false;
+    }
+    this.tick();
+  },
+
   handleEvent: function() {
-    var wasSticky = this.state.isSticky;
-    var isSticky = window.pageYOffset > this.elementOffset;
-    var nextState = { isSticky: isSticky };
-    if (isSticky) {
-      nextState.style = this.props.stickyStyle;
-      nextState.className = this.props.className + ' ' + this.props.stickyClass;
-    } else {
-      nextState.style = {};
-      nextState.className = this.props.className;
-    }
-    this.setState(nextState);
-    if (isSticky !== wasSticky) {
-      this.props.onStickyStateChange(isSticky);
-    }
+    this.hasUnhandledEvent = true;
   },
 
   componentDidMount: function() {
@@ -54,12 +62,28 @@ var Sticky = React.createClass({
     this.state.events.forEach(function(type) {
       window.addEventListener(type, this.handleEvent);
     }, this);
+    this.tick();
   },
 
   componentWillUnmount: function() {
     this.state.events.forEach(function(type) {
       window.removeEventListener(type, this.handleEvent);
     }, this);
+    this.cancel();
+  },
+
+  isModernBrowser: function() {
+    return requestAnimationFrame && cancelAnimationFrame;
+  },
+
+  cancel: function() {
+    var cancel = this.isModernBrowser() ? cancelAnimationFrame : clearTimeout;
+    cancel(this.currentTick);
+  },
+
+  tick: function () {
+    var next = this.isModernBrowser() ? requestAnimationFrame : setTimeout;
+    this.currentTick = next(this.handleTick, 1000 / 60);
   },
 
   render: function() {
