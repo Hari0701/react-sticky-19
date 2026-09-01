@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2018",
+    "module": "commonjs",
+    "lib": ["es2019", "dom"],
+    "types": [],
+    "strict": true,
+    "declaration": true,
+    "useDefineForClassFields": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src/*.ts"]
+}
