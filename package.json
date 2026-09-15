@@ -1,58 +1,34 @@
 {
-  "name": "react-sticky",
-  "version": "6.0.3",
-  "description": "Sticky component for React",
-  "main": "lib/index.js",
+  "name": "react-sticky-19",
+  "version": "1.0.0",
+  "description": "A drop-in replacement for react-sticky that works with React 19 (fixes \"Expected Sticky to be mounted within StickyContainer\"). Sticky headers and elements.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.mts", "default": "./dist/index.mjs" },
+      "require": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "sideEffects": false,
   "scripts": {
-    "clean": "rimraf lib",
-    "compile": "babel src --loose --out-dir lib",
-    "demos:start": "webpack-dev-server --watch",
-    "demos:build": "NODE_ENV=production webpack",
-    "prepublish": "npm run prepare",
-    "prepare": "npm run clean && npm run compile",
-    "test": "mocha test/setup.js test/spec/*.js"
+    "build": "rm -rf dist && tsc && cp src/index.mjs src/index.d.mts dist/",
+    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm test"
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/captivationsoftware/react-sticky"
-  },
-  "keywords": [
-    "react-component",
-    "React",
-    "Sticky"
-  ],
-  "author": "Captivation Software",
+  "keywords": ["react", "react19", "react-sticky", "sticky", "sticky-header", "affix", "scroll", "findDOMNode", "react-component"],
+  "author": "Hariharan A T",
   "license": "MIT",
-  "homepage": "https://github.com/captivationsoftware/react-sticky",
-  "dependencies": {
-    "@babel/runtime": "^7.3.1",
-    "prop-types": "^15.5.8",
-    "raf": "^3.3.0"
-  },
-  "peerDependencies": {
-    "react": ">=15",
-    "react-dom": ">=15"
-  },
+  "repository": { "type": "git", "url": "git+https://github.com/Hari0701/react-sticky-19.git" },
+  "peerDependencies": { "react": ">=16.8", "react-dom": ">=16.8" },
   "devDependencies": {
-    "@babel/cli": "^7.0.0",
-    "@babel/core": "^7.0.0",
-    "@babel/plugin-proposal-class-properties": "^7.0.0",
-    "@babel/plugin-transform-runtime": "^7.2.0",
-    "@babel/preset-env": "^7.0.0",
-    "@babel/preset-react": "^7.0.0",
-    "@babel/register": "^7.0.0",
-    "babel-loader": "^8.0.5",
-    "chai": "^4",
-    "enzyme": "^2.8.2",
-    "jsdom": "8.0.4",
-    "mocha": "^5",
-    "react": "^15.5.4",
-    "react-dom": "^15.5.4",
-    "react-router-dom": "^4.2.2",
-    "react-test-renderer": "^15.5.4",
-    "rimraf": "^2.5.2",
-    "webpack": "^4.29.5",
-    "webpack-cli": "^3.2.3",
-    "webpack-dev-server": "^3.2.0"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^26.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3"
   }
 }
