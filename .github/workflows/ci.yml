@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        react: [16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm i --no-save --legacy-peer-deps react@${{ matrix.react }} react-dom@${{ matrix.react }} @types/react@${{ matrix.react }} @types/react-dom@${{ matrix.react }}
+      # React 16 and 17 have no react-dom/client
+      - if: matrix.react < 18
+        run: |
+          sed -i "s#require('react-dom/client')#{ createRoot: (c) => { const D = require('react-dom'); return { render: (t) => D.render(t, c), unmount: () => D.unmountComponentAtNode(c) }; } }#; s#const act = .*#const act = (fn) => require('react-dom/test-utils').act(async () => { await fn(); });#" test/sticky.test.js
+      - run: npm test
